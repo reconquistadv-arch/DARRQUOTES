@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darr Equipment — Rental Quote Builder</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f0f0f0;padding:16px;font-size:13px;max-width:960px;margin:0 auto}
+.hdr{background:#1a1a1a;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:14px;border-radius:6px}
+.hdr img{height:44px;width:auto}
+.hdr-title{font-size:15px;font-weight:700;color:#fff}
+.hdr-sub{font-size:11px;color:#F5C400;margin-top:2px}
+.sec{background:#fff;border:1px solid #ddd;border-radius:6px;margin-bottom:10px;overflow:hidden}
+.sec-hdr{background:#2b2b2b;color:#fff;padding:7px 12px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.sec-body{padding:10px 12px}
+.row{display:flex;gap:8px;margin-bottom:7px;align-items:flex-end;flex-wrap:wrap}
+.f{display:flex;flex-direction:column;gap:3px}
+.f label{font-size:10px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.3px}
+.f input,.f select{border:1px solid #ccc;border-radius:3px;padding:4px 7px;font-size:12px;height:28px;background:#fff;color:#222}
+.f input:focus,.f select:focus{outline:none;border-color:#F5C400;box-shadow:0 0 0 2px rgba(245,196,0,.15)}
+.fw{flex:1;min-width:80px}.f2{flex:2;min-width:120px}.f3{flex:3;min-width:160px}
+.etbl{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.etbl th{background:#3a3a3a;color:#fff;padding:6px 7px;text-align:left;font-size:10px;font-weight:700;white-space:nowrap}
+.etbl td{padding:4px 5px;border-bottom:1px solid #eee;vertical-align:middle}
+.etbl tr:nth-child(even) td{background:#fafafa}
+.etbl input,.etbl select{border:1px solid #ccc;border-radius:3px;padding:3px 5px;font-size:12px;width:100%;height:26px;background:#fff}
+.etbl input[readonly]{background:#f0f0f0;color:#999;cursor:not-allowed}
+.btn-add{background:#2b2b2b;color:#fff;padding:4px 12px;font-size:11px;border:none;border-radius:3px;cursor:pointer;height:28px;font-weight:600}
+.btn-add:hover{background:#444}
+.btn-rm{background:#c0392b;color:#fff;padding:3px 8px;font-size:11px;border:none;border-radius:3px;cursor:pointer;height:24px}
+.tabs{display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap}
+.tab{padding:4px 12px;border:1px solid #ccc;border-radius:3px;font-size:11px;font-weight:700;cursor:pointer;background:#f0f0f0;color:#555;user-select:none;transition:all .15s}
+.tab.on{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+.totals-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tcol{background:#f8f8f8;border:1px solid #ddd;border-radius:4px;padding:8px 10px}
+.tcol h4{font-size:10px;color:#999;text-transform:uppercase;margin-bottom:6px;text-align:center;font-weight:700;letter-spacing:.4px}
+.trow{display:flex;justify-content:space-between;padding:3px 0;font-size:11px;border-bottom:1px solid #eee}
+.trow:last-child{border:none}
+.trow.bold{font-weight:700;font-size:12px;border-top:2px solid #2b2b2b;padding-top:5px;margin-top:3px}
+.trow.gold{font-weight:700;color:#8a6000;font-size:11px}
+.tc-box{background:#f5f5f5;border:1px solid #ddd;border-radius:4px;padding:10px 12px;font-size:10px;color:#555;line-height:1.75}
+.tc-box div{margin-bottom:2px}
+.chk-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.chk-row label{font-size:12px;color:#333;cursor:pointer}
+input[type=checkbox]{width:14px;height:14px;cursor:pointer;accent-color:#F5C400}
+.fuel-note{font-size:11px;color:#777;font-style:italic;padding:2px 0}
+.add-row{display:flex;gap:8px;padding:8px 10px;background:#f8f8f8;border-top:1px solid #eee}
+.disc-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0}
+.disc-row input{width:70px;border:1px solid #ccc;border-radius:3px;padding:4px 7px;font-size:12px;height:28px}
+.tr-wrap{display:flex;align-items:center;gap:12px;padding:9px 12px;border-bottom:1px solid #eee;flex-wrap:wrap}
+.tr-wrap:last-child{border:none}
+.tr-lbl{font-size:11px;font-weight:700;color:#444;min-width:68px;text-transform:uppercase;letter-spacing:.3px}
+.tog-man{font-size:10px;color:#1a7adb;cursor:pointer;text-decoration:underline;user-select:none;margin-left:auto;white-space:nowrap}
+.mir{font-size:11px;color:#888}
+.dl-wrap{padding:8px 0 28px;display:flex;align-items:center;gap:14px}
+#dl-btn{padding:11px 30px;font-size:14px;font-weight:700;background:#F5C400;color:#1a1a1a;border:none;border-radius:5px;cursor:pointer;transition:background .15s}
+#dl-btn:hover{background:#d4a800}
+#dl-btn:disabled{background:#ccc;color:#888;cursor:not-allowed}
+#dl-status{font-size:12px;color:#555}
+@media(max-width:600px){.totals-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <img src="/darr_logo.png" alt="Darr Equipment">
+  <div>
+    <div class="hdr-title">DARR EQUIPMENT CO.</div>
+    <div class="hdr-sub">Rental Quote Builder</div>
+  </div>
+</div>
+
+<div class="sec"><div class="sec-hdr">QUOTE HEADER</div><div class="sec-body">
+  <div class="row">
+    <div class="f fw"><label>Date</label><input type="date" id="q-date"></div>
+    <div class="f f2"><label>Sales Rep</label><div style="display:flex;gap:5px">
+      <select id="q-rep" style="flex:1;border:1px solid #ccc;border-radius:3px;padding:4px 7px;font-size:12px;height:28px">
+        <option value="">— Select —</option>
+        <option>Dawn Majano</option><option>Laura Torres</option><option>David Lopez</option>
+        <option value="__m__">Other...</option>
+      </select>
+      <input type="text" id="q-rep-m" style="display:none;flex:1;border:1px solid #ccc;border-radius:3px;padding:4px 7px;font-size:12px;height:28px" placeholder="Enter name">
+    </div></div>
+    <div class="f fw"><label>Store</label><input type="text" id="q-store" placeholder="Houston"></div>
+    <div class="f fw"><label>Term</label>
+      <select id="q-term" style="border:1px solid #ccc;border-radius:3px;padding:4px 7px;font-size:12px;height:28px">
+        <option>Standard</option><option>6 Month</option><option>12 Month</option><option>Service Discount</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="f f2"><label>Company</label><input type="text" id="q-co"></div>
+    <div class="f fw"><label>Account #</label><input type="text" id="q-acct"></div>
+    <div class="f fw"><label>Phone</label><input type="text" id="q-ph"></div>
+    <div class="f fw"><label>Delivery Date</label><input type="date" id="q-del"></div>
+  </div>
+  <div class="row">
+    <div class="f f3"><label>Jobsite / Street</label><input type="text" id="q-st"></div>
+    <div class="f fw"><label>City</label><input type="text" id="q-city"></div>
+    <div class="f" style="width:55px"><label>State</label><input type="text" id="q-state" value="TX"></div>
+    <div class="f" style="width:75px"><label>Zip</label><input type="text" id="q-zip"></div>
+  </div>
+  <div class="row">
+    <div class="f f2"><label>Contact</label><input type="text" id="q-cnt"></div>
+    <div class="f fw"><label>Contact Phone</label><input type="text" id="q-cph"></div>
+    <div class="f f2"><label>Email</label><input type="text" id="q-em"></div>
+  </div>
+</div></div>
+
+<div class="sec"><div class="sec-hdr">RATE MODE</div><div class="sec-body" style="padding-bottom:6px">
+  <div class="tabs">
+    <div class="tab on" id="tab-standard" onclick="setMode('standard')">Standard</div>
+    <div class="tab" id="tab-6mo" onclick="setMode('6mo')">6-Month</div>
+    <div class="tab" id="tab-12mo" onclick="setMode('12mo')">12-Month</div>
+    <div class="tab" id="tab-disc" onclick="setMode('discount')">% Discount</div>
+    <div class="tab" id="tab-manual" onclick="setMode('manual')">Manual Entry</div>
+  </div>
+  <div id="disc-row" style="display:none" class="disc-row">
+    <span>Discount %:</span>
+    <input type="number" id="disc-pct" min="0" max="100" placeholder="10" oninput="reapplyRates()">
+    <span style="color:#888">% off standard monthly</span>
+  </div>
+  <div style="font-size:10px;color:#999;padding-top:2px">Daily and Weekly always use Standard rates. 6/12-month and discount apply to Monthly only.</div>
+</div></div>
+
+<div class="sec"><div class="sec-hdr">EQUIPMENT</div>
+  <div style="overflow-x:auto">
+    <table class="etbl" style="min-width:720px">
+      <colgroup>
+        <col style="width:44px"><col style="width:50px"><col style="width:180px"><col style="width:165px">
+        <col style="width:72px"><col style="width:82px"><col style="width:82px"><col style="width:90px"><col style="width:34px">
+      </colgroup>
+      <thead><tr>
+        <th>QTY</th><th>Fuel</th><th>Rate Lookup</th><th>Description / Model</th>
+        <th>Daily</th><th>Weekly</th><th>Monthly</th><th style="font-size:9px">Mo Override</th><th></th>
+      </tr></thead>
+      <tbody id="etbl-body"></tbody>
+    </table>
+  </div>
+  <div class="add-row"><button class="btn-add" onclick="addRow()">+ Add Line</button></div>
+</div>
+
+<div class="sec"><div class="sec-hdr">TRANSPORTATION</div>
+  <div class="tr-wrap" id="tr-del">
+    <div class="tr-lbl">Delivery</div>
+    <div class="f" style="width:110px"><label>Rate (D/W/M same)</label>
+      <input type="number" style="width:90px;border:1px solid #ccc;border-radius:3px;padding:3px 7px;font-size:12px;height:28px" id="del-rate" placeholder="$0" oninput="syncTrans('del')" min="0">
+    </div>
+    <div id="del-mirror" class="mir"></div>
+    <span class="tog-man" onclick="toggleManual('del')">Manual D/W/M</span>
+    <div id="del-man" style="display:none;gap:5px" class="f">
+      <label style="font-size:9px;color:#999">Day / Week / Month</label>
+      <div style="display:flex;gap:5px">
+        <input type="number" style="width:72px;border:1px solid #ccc;border-radius:3px;padding:3px 5px;font-size:12px;height:26px" id="del-d" oninput="recalcAll()" min="0">
+        <input type="number" style="width:72px;border:1px solid #ccc;border-radius:3px;padding:3px 5px;font-size:12px;height:26px" id="del-w" oninput="recalcAll()" min="0">
+        <input type="number" style="width:72px;border:1px solid #ccc;border-radius:3px;padding:3px 5px;font-size:12px;height:26px" id="del-m" oninput="recalcAll()" min="0">
+      </div>
+    </div>
+  </div>
+  <div class="tr-wrap" id="tr-pu">
+    <div class="tr-lbl">Pick Up</div>
+    <div class="f" style="width:110px"><label>Rate (D/W/M same)</label>
+      <input type="number" style="width:90px;border:1px solid #ccc;border-radius:3px;padding:3px 7px;font-size:12px;height:28px" id="pu-rate" placeholder="$0" oninput="syncTrans('pu')" min="0">
+    </div>
+    <div id="pu-mirror" class="mir"></div>
+    <span class="tog-man" onclick="toggleManual('pu')">Manual D/W/M</span>
+    <div id="pu-man" style="display:none;gap:5px" class="f">
+      <label style="font-size:9px;color:#999">Day / Week / Month</label>
+      <div style="display:flex;gap:5px">
+        <input type="number" style="width:72px;border:1px solid #ccc;border-radius:3px;padding:3px 5px;font-size:12px;height:26px" id="pu-d" oninput="recalcAll()" min="0">
+        <input type="number" style="width:72px;border:1px solid #ccc;border-radius:3px;padding:3px 5px;font-size:12px;height:26px" id="pu-w" oninput="recalcAll()" min="0">
+        <input type="number" style="width:72px;border:1px solid #ccc;border-radius:3px;padding:3px 5px;font-size:12px;height:26px" id="pu-m" oninput="recalcAll()" min="0">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sec"><div class="sec-hdr">ADDITIONAL CHARGES</div><div class="sec-body">
+  <div class="chk-row">
+    <input type="checkbox" id="chk-dw" onchange="recalcAll()">
+    <label for="chk-dw">Damage Waiver Fee (14% of rental subtotal)</label>
+  </div>
+  <div class="chk-row" style="gap:10px">
+    <input type="checkbox" id="chk-clean" onchange="recalcAll()">
+    <label for="chk-clean">Cleaning Fee:</label>
+    <select id="clean-sel" onchange="recalcAll()" style="border:1px solid #ccc;border-radius:3px;padding:3px 7px;font-size:12px;height:26px">
+      <option value="50">$50 — Standard</option>
+      <option value="150">$150 — Heavy</option>
+      <option value="450">$450 — Extremely Dirty</option>
+    </select>
+  </div>
+  <div id="fuel-notes" style="margin-top:4px"></div>
+  <div style="margin-top:9px;display:flex;gap:8px;align-items:flex-end">
+    <div class="f f3"><label>Other Charges Description</label><input type="text" id="other-desc" placeholder="e.g. Environmental Fee"></div>
+    <div class="f fw"><label>Amount</label><input type="number" id="other-amt" placeholder="$0" oninput="recalcAll()" min="0"></div>
+  </div>
+</div></div>
+
+<div class="sec"><div class="sec-hdr">QUOTE TOTALS</div><div class="sec-body">
+  <div class="totals-grid">
+    <div class="tcol" id="tcol-D"></div>
+    <div class="tcol" id="tcol-W"></div>
+    <div class="tcol" id="tcol-M"></div>
+  </div>
+</div></div>
+
+<div class="sec"><div class="sec-hdr">TERMS &amp; CONDITIONS</div><div class="sec-body">
+  <div class="tc-box">
+    <div>&#8226; All units sent out full of fuel — must be returned full &nbsp;&#8226;&nbsp; Customer responsible for flats and damages</div>
+    <div>&#8226; Open account required &amp; subject to credit approval &nbsp;&#8226;&nbsp; Subject to all applicable taxes and fees</div>
+    <div>&#8226; All rates are F.O.B. our location &nbsp;&#8226;&nbsp; Quote valid for 30 days &nbsp;&#8226;&nbsp; Overtime = Monthly Rate &#247; 170 hrs</div>
+    <div>&#8226; Rental term begins at delivery &nbsp;&#8226;&nbsp; Returns must be called or emailed in — cannot be pre-set</div>
+    <div>&#8226; Rental term concludes when unit is Called Off-Rent &nbsp;&#8226;&nbsp; Self-Return: term ends on delivery to Branch</div>
+    <div>&#8226; 6 and 12 Month Rates revert to Published Rates if term commitment is not realized</div>
+    <div>&#8226; 3% Credit Card Fee &nbsp;&#8226;&nbsp; C.O.D. customers may be subject to 50% safety deposit per unit</div>
+  </div>
+</div></div>
+
+<div class="dl-wrap">
+  <button id="dl-btn" onclick="dlXlsx()">&#8595;&nbsp; Download Quote (.xlsx)</button>
+  <span id="dl-status"></span>
+</div>
+
+<script>
+const RATES=[
+  {d:"3,000# Elec 4W Cushion",m:"EC15N/EFGC15/FBC15N",f:"EL",D:180,W:540,M:1612,M6:1450.8,M12:1370.2},
+  {d:"4,000# Elec 4W Cushion",m:"EC23N/EFGC23/FBC23N",f:"EL",D:210,W:610,M:1840.8,M6:1656.72,M12:1564.68},
+  {d:"5,000# Elec 4W Cushion",m:"EC25N/EFGC25/FBC25N",f:"EL",D:240,W:720,M:2152.8,M6:1937.52,M12:1829.88},
+  {d:"6,000# Elec 4W Cushion",m:"EC30N/EFGC30",f:"EL",D:250,W:750,M:2256.8,M6:2031.12,M12:1918.28},
+  {d:"5,000# Elec 4W Pneumatic",m:"2EP5000/EFG425",f:"EL",D:310,W:930,M:2802.8,M6:2522.52,M12:2382.38},
+  {d:"6,000# Elec 4W Pneumatic",m:"2EP6000/EFG430",f:"EL",D:330,W:980,M:2958.8,M6:2662.92,M12:2514.98},
+  {d:"3,000# Elec 3W Cushion",m:"2ET3000/EFG216/FB16PNT",f:"EL",D:230,W:680,M:2038.4,M6:1834.56,M12:1732.64},
+  {d:"4,000# Elec 3W Cushion",m:"2ET4000/EFG220/FB20PNT",f:"EL",D:240,W:710,M:2142.4,M6:1928.16,M12:1821.04},
+  {d:"4,000# Elec Standup CB",m:"ETG318/FBCS18N",f:"EL",D:270,W:800,M:2402.4,M6:2162.16,M12:2042.04},
+  {d:"3,000# Reach Truck <272in",m:"ETR230/ESR15N",f:"EL",D:260,W:760,M:2288,M6:2059.2,M12:1944.8},
+  {d:"4,000# Reach Truck <272in",m:"ETR340/ESR20N",f:"EL",D:270,W:790,M:2392,M6:2152.8,M12:2033.2},
+  {d:"4,500# Reach Truck <272in",m:"ETR345/ESR23N",f:"EL",D:280,W:830,M:2496,M6:2246.4,M12:2121.6},
+  {d:"4,500# Reach Truck >272in",m:"ETR345/ESR23N-272+",f:"EL",D:300,W:880,M:2652,M6:2386.8,M12:2254.2},
+  {d:"5,000# Order Picker",m:"EKS314A/EOP15N",f:"EL",D:240,W:700,M:2100.8,M6:1890.72,M12:1785.68},
+  {d:"4,500# Walkie Pallet Jack",m:"EJE120/PW23/WLX45",f:"EL",D:60,W:160,M:468,M6:421.2,M12:397.8},
+  {d:"6,000# Rider Pallet Jack 48in",m:"ECR327A/PWR30A/RPX60",f:"EL",D:90,W:250,M:728,M6:655.2,M12:618.8},
+  {d:"8,000# Double Pallet Jack 96in",m:"ECR336A/PWR40A/RPX80",f:"EL",D:100,W:300,M:884,M6:795.6,M12:751.4},
+  {d:"3,000# Cushion Tire LPG",m:"2C3000/FGC15N/CF30LP",f:"LP",D:180,W:520,M:1560,M6:1404,M12:1326},
+  {d:"4,000# Cushion Tire LPG",m:"2C4000/FGC20N/CF40LP",f:"LP",D:180,W:540,M:1612,M6:1450.8,M12:1370.2},
+  {d:"5,000# Cushion Tire LPG",m:"2C5000/FGC25N/CF50LP",f:"LP",D:200,W:590,M:1783.6,M6:1605.24,M12:1516.06},
+  {d:"5,000# Cushion Quad Mast LPG",m:"2C5000/FGC25N/CF50LP",f:"LP",D:220,W:650,M:1950,M6:1755,M12:1657.5},
+  {d:"6,000# Cushion Tire LPG",m:"2C6000/FGC30N/CF60LP",f:"LP",D:220,W:660,M:1996.8,M6:1797.12,M12:1697.28},
+  {d:"6,000# Cushion Quad Mast LPG",m:"2C6000/FGC30N/CF60LP",f:"LP",D:240,W:700,M:2095.6,M6:1886.04,M12:1781.26},
+  {d:"7,000# Cushion Tire LPG",m:"GC35N/FGC35N",f:"LP",D:250,W:730,M:2210,M6:1989,M12:1878.5},
+  {d:"8,000# Cushion Tire LPG",m:"GC40N/FGC40N/CF80LP",f:"LP",D:330,W:980,M:2964,M6:2667.6,M12:2519.4},
+  {d:"10,000# Cushion Tire LPG",m:"GC45N/FGC45N",f:"LP",D:350,W:1060,M:3208.4,M6:2887.56,M12:2727.14},
+  {d:"12,000# Cushion Tire LPG",m:"GC55N/FGC55N",f:"LP",D:420,W:1250,M:3770,M6:3393,M12:3204.5},
+  {d:"15,500# Cushion Tire LPG",m:"GC70K/FGC70K",f:"LP",D:520,W:1550,M:4680,M6:4212,M12:3978},
+  {d:"20,000# Cushion Tire LPG",m:"",f:"LP",D:790,W:2370,M:7176,M6:6458.4,M12:6099.6},
+  {d:"30,000# Cushion Tire LPG",m:"",f:"LP",D:920,W:2770,M:8372,M6:7534.8,M12:7116.2},
+  {d:"3,000# Pneumatic LPG",m:"GP15N/FG15N/PF30LP",f:"LP",D:190,W:550,M:1653.6,M6:1488.24,M12:1405.56},
+  {d:"4,000# Pneumatic LPG",m:"GP20N/FG20N/PF40LP",f:"LP",D:190,W:570,M:1705.6,M6:1535.04,M12:1449.76},
+  {d:"5,000# Pneumatic LPG",m:"GP25N/FG25N/PF50LP",f:"LP",D:220,W:650,M:1955.2,M6:1759.68,M12:1661.92},
+  {d:"5,000# Pneumatic Diesel",m:"DP25N/FD25N/PFD50",f:"Diesel",D:260,W:780,M:2360.8,M6:2124.72,M12:2006.68},
+  {d:"6,000# Pneumatic LPG",m:"GP30N/FG30N/PF60LP",f:"LP",D:240,W:720,M:2173.6,M6:1956.24,M12:1847.56},
+  {d:"6,000# Pneumatic Diesel",m:"DP30N/FD30N/PFD60",f:"Diesel",D:280,W:840,M:2537.6,M6:2283.84,M12:2156.96},
+  {d:"8,000# Pneumatic LPG",m:"GP40N/FG40N/PF80LP",f:"LP",D:360,W:1080,M:3261.6,M6:2935.44,M12:2772.36},
+  {d:"8,000# Pneumatic Diesel",m:"DP40N/FD40N/PF80D",f:"Diesel",D:400,W:1200,M:3628.8,M6:3265.92,M12:3084.48},
+  {d:"9,000# Pneumatic LPG",m:"GP45N/FG45N/PF90LP",f:"LP",D:370,W:1120,M:3369.6,M6:3032.64,M12:2864.16},
+  {d:"9,000# Pneumatic Diesel",m:"DP45N/FD45N/PF90D",f:"Diesel",D:420,W:1250,M:3769.2,M6:3392.28,M12:3203.82},
+  {d:"10,000# Pneumatic LPG",m:"GP50CN/FG50CN/PF100LP",f:"LP",D:410,W:1220,M:3682.8,M6:3314.52,M12:3130.38},
+  {d:"10,000# Pneumatic Diesel",m:"DP50CN/FD50CN/PF100D",f:"Diesel",D:440,W:1330,M:4017.6,M6:3615.84,M12:3414.96},
+  {d:"11,000# Pneumatic LPG",m:"GP50N/FG50N/PF110LP",f:"LP",D:420,W:1260,M:3790.8,M6:3411.72,M12:3222.18},
+  {d:"11,000# Pneumatic Diesel",m:"DP50N/FD50N/PF110D",f:"Diesel",D:460,W:1380,M:4179.6,M6:3761.64,M12:3552.66},
+  {d:"12,000# Pneumatic LPG",m:"GP55N/FG55N",f:"LP",D:440,W:1330,M:4017.6,M6:3615.84,M12:3414.96},
+  {d:"12,000# Pneumatic Diesel",m:"DP55N/FD55N",f:"Diesel",D:490,W:1460,M:4401,M6:3960.9,M12:3740.85},
+  {d:"15,500# Pneumatic Diesel",m:"DP70N/FD70N",f:"Diesel",D:660,W:1980,M:5980,M6:5382,M12:5083},
+  {d:"20,000# Pneumatic Diesel",m:"FD80-2",f:"Diesel",D:710,W:2150,M:6500,M6:5850,M12:5525},
+  {d:"22,000# Pneumatic Diesel",m:"DCG100-6/FD100L6P",f:"Diesel",D:770,W:2310,M:6985,M6:6286.5,M12:5937.25},
+  {d:"30,000# Pneumatic Diesel",m:"DCG120-6/FD120L6P",f:"Diesel",D:810,W:2430,M:7337,M6:6603.3,M12:6236.45},
+  {d:"33,000# Pneumatic Diesel",m:"DCG140-6/FD140L6P",f:"Diesel",D:820,W:2470,M:7469,M6:6722.1,M12:6348.65},
+  {d:"36,000# Pneumatic 24in LC",m:"DCG150-6/FD150L6P",f:"Diesel",D:990,W:2980,M:9020,M6:8118,M12:7667},
+  {d:"36,000# Pneumatic 48in LC",m:"DCG150-12/FD150L12P",f:"Diesel",D:990,W:2980,M:9020,M6:8118,M12:7667},
+  {d:"36,000# Pneumatic 24in LC v2",m:"DCG160-6/FD160L6P",f:"Diesel",D:1040,W:3130,M:9460,M6:8514,M12:8041},
+  {d:"36,000# Pneumatic 48in LC v2",m:"DCG160-12/FD160L12P",f:"Diesel",D:1040,W:3130,M:9460,M6:8514,M12:8041},
+  {d:"55,000# Pneumatic 48in LC",m:"DCG250-12",f:"Diesel",D:1640,W:4940,M:14960,M6:13464,M12:12716},
+  {d:"19ft Electric Scissor",m:"1932ES/GS-1932",f:"EL",D:90,W:250,M:754,M6:678.6,M12:640.9},
+  {d:"26ft Electric Scissor",m:"2632ES/GS-2632",f:"EL",D:100,W:300,M:884,M6:795.6,M12:751.4},
+  {d:"8,000# Rough Terrain Diesel",m:"S80/LK8M",f:"Diesel",D:450,W:1350,M:4082,M6:3673.8,M12:3469.7},
+  {d:"10,000# Rough Terrain Diesel",m:"S100/LK10M",f:"Diesel",D:490,W:1470,M:4446,M6:4001.4,M12:3779.1},
+  {d:"12,000# Rough Terrain Diesel",m:"S120/LK10M",f:"Diesel",D:510,W:1530,M:4628,M6:4165.2,M12:3933.8},
+  {d:"4x2 Yard Truck Off-Road",m:"4x2 Off Road",f:"Diesel",D:680,W:2050,M:6210,M6:5589,M12:5278.5},
+  {d:"4x2 Yard Truck DOT",m:"4x2 DOT",f:"Diesel",D:700,W:2110,M:6372,M6:5734.8,M12:5416.2},
+  {d:"5,500# TM Forklift Single Reach",m:"PB55.3",f:"Diesel",D:330,W:1000,M:3024,M6:2721.6,M12:2570.4},
+  {d:"5,500# TM Forklift Double Reach",m:"PB55X",f:"Diesel",D:350,W:1060,M:3186,M6:2867.4,M12:2708.1},
+  {d:"Sideshifting Carton Clamp",m:"MCCII/MCCIII",f:"N/A",D:100,W:290,M:862.5,M6:776.25,M12:733.13},
+  {d:"Single Double Attachment",m:"MSDII/MSDIII",f:"N/A",D:110,W:310,M:937.5,M6:843.75,M12:796.88},
+  {d:"Rotator",m:"MRII/MRIII",f:"N/A",D:140,W:410,M:1237.5,M6:1113.75,M12:1051.88},
+  {d:"Drum Handler",m:"",f:"N/A",D:110,W:310,M:937.5,M6:843.75,M12:796.88}
+];
+
+let mode='standard',rows=[],rid=0,transMan={del:false,pu:false};
+document.getElementById('q-date').value=new Date().toISOString().split('T')[0];
+document.getElementById('q-rep').addEventListener('change',function(){
+  document.getElementById('q-rep-m').style.display=this.value==='__m__'?'block':'none';
+});
+function setMode(m){
+  mode=m;
+  ['standard','6mo','12mo','disc','manual'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('on',x===m));
+  document.getElementById('disc-row').style.display=m==='discount'?'flex':'none';
+  reapplyRates();
+}
+function getM(r){
+  if(mode==='6mo')return Math.ceil(r.M6);
+  if(mode==='12mo')return Math.ceil(r.M12);
+  if(mode==='discount'){const p=parseFloat(document.getElementById('disc-pct').value)||0;return Math.ceil(r.M*(1-p/100));}
+  return Math.ceil(r.M);
+}
+function applyRate(row){
+  if(mode==='manual'||row.ri===''||row.ri===null)return;
+  const r=RATES[row.ri];if(!r)return;
+  row.D=Math.ceil(r.D);row.W=Math.ceil(r.W);row.M=getM(r);row.Mo='';
+}
+function reapplyRates(){rows.forEach(applyRate);renderEtbl();recalcAll();}
+function addRow(){rows.push({id:rid++,qty:1,fuel:'LP',ri:'',desc:'',model:'',D:0,W:0,M:0,Mo:''});renderEtbl();recalcAll();}
+function removeRow(id){rows=rows.filter(r=>r.id!==id);renderEtbl();recalcAll();}
+function onSel(id,idx){
+  const row=rows.find(r=>r.id===id);if(!row)return;
+  if(idx===''){row.ri='';row.desc='';row.model='';row.D=0;row.W=0;row.M=0;row.Mo='';renderEtbl();recalcAll();return;}
+  const ri=parseInt(idx),r=RATES[ri];
+  row.ri=ri;row.desc=r.d;row.model=r.m;
+  row.fuel=r.f==='LP'?'LP':r.f==='Diesel'?'Diesel':r.f==='EL'?'EL':'N/A';
+  applyRate(row);renderEtbl();recalcAll();
+}
+function onF(id,fld,val){
+  const row=rows.find(r=>r.id===id);if(!row)return;
+  ['qty','D','W','M','Mo'].includes(fld)?row[fld]=parseFloat(val)||0:row[fld]=val;
+  recalcAll();
+}
+function renderEtbl(){
+  const opts='<option value="">— select equipment —</option>'+RATES.map((r,i)=>`<option value="${i}">${r.d} [${r.f}]</option>`).join('');
+  const isM=mode==='manual';
+  document.getElementById('etbl-body').innerHTML=rows.map(row=>`<tr>
+    <td><input type="number" value="${row.qty}" min="1" style="width:38px" onchange="onF(${row.id},'qty',this.value)"></td>
+    <td><select onchange="onF(${row.id},'fuel',this.value)">
+      <option value="LP" ${row.fuel==='LP'?'selected':''}>LPG</option>
+      <option value="Diesel" ${row.fuel==='Diesel'?'selected':''}>Diesel</option>
+      <option value="EL" ${row.fuel==='EL'?'selected':''}>Elec</option>
+      <option value="N/A" ${row.fuel==='N/A'?'selected':''}>N/A</option>
+    </select></td>
+    <td><select onchange="onSel(${row.id},this.value)" style="font-size:11px">
+      ${opts.replace(`value="${row.ri}"`,`value="${row.ri}" selected`)}
+    </select></td>
+    <td><input type="text" value="${row.desc||''}" placeholder="Description" onchange="onF(${row.id},'desc',this.value)"></td>
+    <td><input type="number" value="${row.D||''}" min="0" ${!isM?'readonly':''} onchange="onF(${row.id},'D',this.value)"></td>
+    <td><input type="number" value="${row.W||''}" min="0" ${!isM?'readonly':''} onchange="onF(${row.id},'W',this.value)"></td>
+    <td><input type="number" value="${row.M||''}" min="0" ${!isM?'readonly':''} onchange="onF(${row.id},'M',this.value)"></td>
+    <td><input type="number" value="${row.Mo||''}" min="0" placeholder="Override" oninput="onF(${row.id},'Mo',this.value)"></td>
+    <td><button class="btn-rm" onclick="removeRow(${row.id})">&#10005;</button></td>
+  </tr>`).join('');
+}
+function syncTrans(s){
+  if(transMan[s])return;
+  const v=parseFloat(document.getElementById(s+'-rate').value)||0;
+  document.getElementById(s+'-mirror').textContent=v?`$${Math.ceil(v).toLocaleString()} across D/W/M`:'';
+  recalcAll();
+}
+function toggleManual(s){
+  transMan[s]=!transMan[s];
+  const man=document.getElementById(s+'-man'),rate=document.getElementById(s+'-rate'),mir=document.getElementById(s+'-mirror');
+  const tog=document.querySelector('#tr-'+s+' .tog-man');
+  if(transMan[s]){man.style.display='flex';rate.style.display='none';mir.style.display='none';tog.textContent='Use single rate';}
+  else{man.style.display='none';rate.style.display='block';mir.style.display='block';tog.textContent='Manual D/W/M';syncTrans(s);}
+  recalcAll();
+}
+function getTV(s){
+  if(transMan[s])return{D:parseFloat(document.getElementById(s+'-d').value)||0,W:parseFloat(document.getElementById(s+'-w').value)||0,M:parseFloat(document.getElementById(s+'-m').value)||0};
+  const v=parseFloat(document.getElementById(s+'-rate').value)||0;return{D:v,W:v,M:v};
+}
+function effM(row){return row.Mo&&parseFloat(row.Mo)>0?parseFloat(row.Mo):row.M||0;}
+function calcT(p){
+  const rs=rows.reduce((a,r)=>{const q=r.qty||1,v=p==='D'?r.D:p==='W'?r.W:effM(r);return a+Math.ceil(v)*q;},0);
+  const del=getTV('del'),pu=getTV('pu');
+  const tr=Math.ceil(del[p])+Math.ceil(pu[p]);
+  const lpgU=rows.filter(r=>r.fuel==='LP').reduce((a,r)=>a+(r.qty||1),0);
+  const lpgF=lpgU*75;
+  const cc=document.getElementById('chk-clean').checked;
+  const cAmt=cc?parseFloat(document.getElementById('clean-sel').value)||0:0;
+  const other=parseFloat(document.getElementById('other-amt').value)||0;
+  const hasDi=rows.some(r=>r.fuel==='Diesel');
+  const hasHET=rows.some(r=>r.fuel!=='N/A'&&r.fuel!=='');
+  const TERP=hasDi?rs*0.015:0;
+  const HET=hasHET?rs*0.001944:0;
+  const ST=(rs+tr+lpgF+cAmt+other)*0.0825;
+  const total=rs+tr+lpgF+cAmt+other+TERP+HET+ST;
+  const dw=document.getElementById('chk-dw').checked?rs*0.14:0;
+  return{rs,tr,lpgF,cAmt,other,TERP,HET,ST,total,dw};
+}
+function $c(v){return Math.ceil(v).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});}
+function recalcAll(){
+  const lpgU=rows.filter(r=>r.fuel==='LP').reduce((a,r)=>a+(r.qty||1),0);
+  const diU=rows.filter(r=>r.fuel==='Diesel').reduce((a,r)=>a+(r.qty||1),0);
+  let fn='';
+  if(lpgU>0)fn+=`<div class="fuel-note">LPG Fuel Replacement: $75 x ${lpgU} unit${lpgU>1?'s':''} = ${$c(lpgU*75)}</div>`;
+  if(diU>0)fn+=`<div class="fuel-note">Diesel Fuel: $9.50/gal — enter gallons in Other Charges if applicable</div>`;
+  document.getElementById('fuel-notes').innerHTML=fn;
+  const dw=document.getElementById('chk-dw').checked,cc=document.getElementById('chk-clean').checked;
+  [['D','Daily'],['W','Weekly'],['M','Monthly']].forEach(([p,lbl])=>{
+    const t=calcT(p);
+    document.getElementById('tcol-'+p).innerHTML=`<h4>${lbl}</h4>
+      <div class="trow"><span>Rental Subtotal</span><span>${$c(t.rs)}</span></div>
+      <div class="trow"><span>Transportation</span><span>${$c(t.tr)}</span></div>
+      ${t.lpgF>0?`<div class="trow"><span>LPG Fuel Fee</span><span>${$c(t.lpgF)}</span></div>`:''}
+      ${cc?`<div class="trow"><span>Cleaning Fee</span><span>${$c(t.cAmt)}</span></div>`:''}
+      ${t.other>0?`<div class="trow"><span>Other Charges</span><span>${$c(t.other)}</span></div>`:''}
+      <div class="trow"><span>TERP (1.5% Diesel)</span><span>${$c(t.TERP)}</span></div>
+      <div class="trow"><span>HET (0.1944%)</span><span>${$c(t.HET)}</span></div>
+      <div class="trow"><span>Sales Tax (8.25%)</span><span>${$c(t.ST)}</span></div>
+      <div class="trow bold"><span>Total w/ Taxes</span><span>${$c(t.total)}</span></div>
+      ${dw?`<div class="trow gold"><span>DW Fee (14%)</span><span>${$c(t.dw)}</span></div><div class="trow bold"><span>Total w/ DW</span><span>${$c(t.total+t.dw)}</span></div>`:''}`;
+  });
+}
+addRow();recalcAll();
+
+async function dlXlsx(){
+  const btn=document.getElementById('dl-btn');
+  const status=document.getElementById('dl-status');
+  btn.disabled=true;status.textContent='Building file...';
+  const repEl=document.getElementById('q-rep');
+  const rep=repEl.value==='__m__'?document.getElementById('q-rep-m').value:repEl.value;
+  const cc=document.getElementById('chk-clean').checked;
+  const cleanSel=document.getElementById('clean-sel');
+  const del=getTV('del'),pu=getTV('pu');
+  const lpgU=rows.filter(r=>r.fuel==='LP').reduce((a,r)=>a+(r.qty||1),0);
+  const payload={
+    date:document.getElementById('q-date').value,
+    rep,term:document.getElementById('q-term').value,
+    store:document.getElementById('q-store').value,
+    company:document.getElementById('q-co').value,
+    account:document.getElementById('q-acct').value,
+    phone:document.getElementById('q-ph').value,
+    contact:document.getElementById('q-cnt').value,
+    jobsite:document.getElementById('q-st').value,
+    street:document.getElementById('q-st').value,
+    city:document.getElementById('q-city').value,
+    state:document.getElementById('q-state').value,
+    zip:document.getElementById('q-zip').value,
+    contact_name:document.getElementById('q-cnt').value,
+    contact_phone:document.getElementById('q-cph').value,
+    email:document.getElementById('q-em').value,
+    delivery_date:document.getElementById('q-del').value,
+    equipment:rows.map(r=>({qty:r.qty||1,desc:r.desc||'',model:r.model||'',D:Math.ceil(r.D||0),W:Math.ceil(r.W||0),M:Math.ceil(effM(r))})),
+    delivery_trans:{D:Math.ceil(del.D),W:Math.ceil(del.W),M:Math.ceil(del.M)},
+    pickup_trans:{D:Math.ceil(pu.D),W:Math.ceil(pu.W),M:Math.ceil(pu.M)},
+    lpg_fee:lpgU*75,
+    clean_fee:cc?parseFloat(cleanSel.value)||0:0,
+    clean_label:cc?cleanSel.options[cleanSel.selectedIndex].text.split('—')[0].trim()+' Cleaning Fee:':'Min. Cleaning Fee:',
+    other_amt:parseFloat(document.getElementById('other-amt').value)||0,
+    other_desc:document.getElementById('other-desc').value||'Other Charges:',
+    has_diesel:rows.some(r=>r.fuel==='Diesel'),
+    has_het:rows.some(r=>r.fuel!=='N/A'&&r.fuel!==''),
+    damage_waiver:document.getElementById('chk-dw').checked
+  };
+  try{
+    const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!res.ok){const e=await res.json();throw new Error(e.error||'Server error');}
+    const blob=await res.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    const co=(payload.company||'Quote').replace(/[^a-zA-Z0-9]/g,'_');
+    a.href=url;a.download=`Darr_Quote_${co}_${payload.date||'Draft'}.xlsx`;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    status.textContent='Downloaded!';setTimeout(()=>status.textContent='',3000);
+  }catch(e){
+    status.textContent='Error: '+e.message;
+  }finally{
+    btn.disabled=false;
+  }
+}
+</script>
+</body>
+</html>
